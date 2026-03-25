@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Company {
+  id           String    @id @default(cuid())
+  name         String
+  ashbySlug    String    @unique
+  website      String?
+  fundingStage String?
+  description  String?
+  logoUrl      String?
+  hqLocation   String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  jobs         Job[]
+  syncLogs     SyncLog[]
+}
+
+model Job {
+  id             String    @id @default(cuid())
+  companyId      String
+  ashbyJobId     String
+  title          String
+  department     String?
+  location       String?
+  isRemote       Boolean   @default(false)
+  employmentType String?
+  applyUrl       String
+  description    String?
+  postedAt       DateTime?
+  syncedAt       DateTime  @default(now())
+  isActive       Boolean   @default(true)
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, ashbyJobId])
+}
+
+model SyncLog {
+  id        String   @id @default(cuid())
+  companyId String
+  syncedAt  DateTime @default(now())
+  jobsFound Int      @default(0)
+  jobsAdded Int      @default(0)
+  status    String
+  error     String?
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
